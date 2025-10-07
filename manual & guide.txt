@@ -1,8 +1,5 @@
 Legend_AI — 보안 취약점 자동분석 PoC
 
-작성자: Legend_AI PoC
-생성일: 2025-10-07
-
 1. 프로젝트 개요
 Legend_AI는 OWASP ZAP 등 취약점 스캐너의 JSON 결과를 읽어 LLM(Google Generative AI — Gemini 계열)을 이용해 각 취약점을 사람이 이해하기 쉬운 형태로 요약하고 권고문을 생성하는 PoC이다.
 결과는 HTML 리포트(report.html)와 Jira 업로드용 페이로드(jira_payloads.json)로 출력된다.
