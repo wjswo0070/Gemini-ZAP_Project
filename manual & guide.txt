@@ -1,0 +1,79 @@
+Legend_AI — 보안 취약점 자동분석 PoC
+
+작성자: Legend_AI PoC
+생성일: 2025-10-07
+
+1. 프로젝트 개요
+Legend_AI는 OWASP ZAP 등 취약점 스캐너의 JSON 결과를 읽어 LLM(Google Generative AI — Gemini 계열)을 이용해 각 취약점을 사람이 이해하기 쉬운 형태로 요약하고 권고문을 생성하는 PoC이다.
+결과는 HTML 리포트(report.html)와 Jira 업로드용 페이로드(jira_payloads.json)로 출력된다.
+
+목표
+- 스캐너 결과를 자동으로 이해 가능한 기술적 권고로 변환
+- CVSS 및 커스텀 스코어 기반 우선순위 판단
+- PoC 수준에서 리포트와 Jira 페이로드 자동 생성
+
+2. 아키텍처 & 동작원리
+흐름:
+ZAP JSON → parse_zap() → score_vuln() → render_prompt() → LLM 호출 → processed 리스트에 응답 저장 → 출력: report.html, jira_payloads.json
+
+세부 동작
+1) 파싱: samples/zap_sample_01.json에서 site/alerts 목록 읽기
+2) 스코어링: CVSS, 증거, asset_criticality 기반 단순 스코어 계산
+3) 프롬프트 생성: Jinja2 템플릿으로 LLM 입력 프롬프트 작성
+4) LLM 호출: models/gemini-2.5-flash-preview-05-20 모델로 요약
+   - 우선순위 75 이상(고위험) 항목은 models/gemini-2.5-pro-preview-03-25로 정교화
+5) 결과 집계: processed 객체에 LLM 응답 저장 → HTML 리포트 및 Jira 페이로드 생성
+
+3. 주요 파일
+- main.py: PoC 엔트리포인트. 인증 확인 → ZAP 샘플 파싱 → LLM 호출 → 리포트/Jira 페이로드 생성
+- reporter.py: HTML 리포트 생성(generate_html_report)
+- jira_integration.py: Jira 업로드용 페이로드 생성(make_jira_payload)
+- samples/zap_sample_01.json: 예시 ZAP 스캔 결과
+- report.html: LLM 요약 결과 리포트
+- jira_payloads.json: Jira 업로드용 페이로드 배열
+
+4. 설치 및 환경 준비
+1) 작업 디렉터리로 이동
+   cd ~/Desktop/Legend_AI
+
+2) 가상환경 생성·활성화
+   python3 -m venv .venv
+   source .venv/bin/activate
+
+3) 필수 패키지 설치
+   pip install google-generativeai python-dotenv jinja2 requests
+
+4) Google ADC(Service Account JSON) 설정
+   export GOOGLE_APPLICATION_CREDENTIALS="/Users/you/Desktop/Legend_AI/key.json"
+
+5. 사용법
+1) PoC 실행
+   source .venv/bin/activate
+   python3 main.py
+   출력: report.html, jira_payloads.json
+
+2) 리포트 열기 (macOS)
+   open report.html
+
+3) Jira 페이로드 확인
+   cat jira_payloads.json
+   또는 예쁘게 출력:
+   python3 - <<'PY'
+import json
+print(json.dumps(json.load(open("jira_payloads.json")), indent=2, ensure_ascii=False))
+PY
+
+6. 주의사항
+- API 키/서비스 계정 JSON 노출 금지
+- LLM 호출은 비용 발생 → 호출량 관리 필요
+- 운영 환경에서 액티브 스캔 시 서비스 영향 주의
+
+7. 빠른 체크리스트
+- [ ] 가상환경 활성화
+- [ ] GOOGLE_APPLICATION_CREDENTIALS 설정
+- [ ] 필수 패키지 설치
+- [ ] main.py 실행 → report.html/jira_payloads.json 생성
+
+8. 새로운 파일로 바꿔서 결과를 출력하고 싶다면?
+- main.py에 있는 SAMPLE_PATH의 값을 원하는 파일 명으로 변경
+- GUI를 통해 sample 폴더에 있는 기존 파일을 삭제 혹은 변경하기

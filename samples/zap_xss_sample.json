@@ -1,0 +1,29 @@
+{
+  "site": [
+    {
+      "name": "https://vulnerable.example.local",
+      "alerts": [
+        {
+          "pluginId": "10021",
+          "alert": "Reflected Cross Site Scripting (XSS)",
+          "name": "Reflected XSS in search parameter",
+          "risk": "High",
+          "riskcode": 2,
+          "confidence": "Medium",
+          "url": "https://vulnerable.example.local/search?q=<script>alert(1)</script>",
+          "method": "GET",
+          "param": "q",
+          "evidence": "<script>alert(1)</script>",
+          "cweid": 79,
+          "wascid": 8,
+          "cve": "",
+          "otherinfo": "User-controlled input is reflected in the response without proper encoding/escaping.",
+          "solution": "Perform proper output encoding or use a templating engine that auto-escapes. Validate or sanitize input where appropriate.",
+          "references": "https://owasp.org/www-community/attacks/xss/",
+          "cvss": 6.5,
+          "description": "Reflected XSS occurs when user-supplied data is immediately returned by the web application in an unsafe way."
+        }
+      ]
+    }
+  ]
+}
